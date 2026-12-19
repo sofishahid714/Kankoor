@@ -2,6 +2,7 @@ name: Android APK
 
 on:
   push:
+    branches: ['**']
   workflow_dispatch:
     inputs:
       release_tag:
