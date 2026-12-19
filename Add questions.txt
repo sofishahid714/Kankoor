@@ -1,0 +1,147 @@
+KANKOR PRO — QUESTION-WRITING PROMPTS
+
+Use the prompt for the language you want. Replace the bracketed fields with
+your subject, topic, grade/level, and requested number of questions. Questions
+must be factually correct, original, and suitable for Kankor exam practice.
+
+DATA FORMAT
+
+Return valid JSON only, with no Markdown fences or extra commentary:
+
+{
+  "questions": [
+    {
+      "subject": "Mathematics",
+      "topic": "Algebra",
+      "language": "en",
+      "prompt": "What is 2 + 2?",
+      "answers": ["3", "4", "5", "6"],
+      "correctIndex": 1,
+      "explanation": "2 + 2 = 4."
+    }
+  ]
+}
+
+Rules:
+- Each question has exactly four answer options in the "answers" array.
+- "correctIndex" is a zero-based integer from 0 to 3; it points to the one
+  correct option. Make sure the explanation supports that option.
+- "subject", "topic", "prompt", every answer, and "explanation" must be
+  non-empty strings. Keep the subject and topic names consistent.
+- "language" is a BCP-47 language tag: use "en" for English, "fa" for Persian,
+  "ps" for Pashto, and "prs" for Dari.
+- Write the question, all four options, and explanation in the same requested
+  language. Preserve mathematical notation, units, names, and meaning.
+- Make distractors plausible but clearly incorrect. Avoid duplicate options,
+  ambiguous wording, trick questions, and questions with multiple correct
+  answers.
+- Do not invent facts, quote copyrighted exam questions, add fields not shown
+  in the schema, or put the correct answer in a separate field.
+- When producing translations of the same question, keep the same answer
+  order and correctIndex in every language. Translation variants should be
+  equivalent in meaning, not word-for-word if that would sound unnatural.
+- Return exactly the requested number of questions.
+
+
+ENGLISH PROMPT
+
+Write [NUMBER] original Kankor-style multiple-choice questions for
+[SUBJECT], topic [TOPIC], at [LEVEL].
+
+Write every question, all four options, and its explanation in clear,
+age-appropriate English. Each question must have exactly four options and
+exactly one correct answer. Include a short explanation that teaches why the
+correct answer is right. Use the required JSON format and rules above. Return
+valid JSON only.
+
+
+PERSIAN PROMPT (فارسی)
+
+برای مضمون [SUBJECT]، موضوع [TOPIC] و سطح [LEVEL]، تعداد [NUMBER] پرسش
+چهارگزینه‌ای اصیل و مناسب آمادگی کانکور بنویس.
+
+متن پرسش، هر چهار گزینه و توضیح پاسخ را به فارسی روان و روشن بنویس و از
+نگارش راست‌به‌چپ استفاده کن. هر پرسش باید دقیقاً چهار گزینه و فقط یک پاسخ
+درست داشته باشد. برای هر پاسخ درست، توضیح کوتاهی بنویس که دلیل درستی آن را
+آموزش دهد. از معلومات نادرست، گزینه‌های تکراری یا پرسش‌های مبهم پرهیز کن.
+قالب و همهٔ قواعد بخش «DATA FORMAT» را رعایت کن؛ مقدار language را "fa"
+قرار بده و فقط JSON معتبر برگردان.
+
+
+PASHTO PROMPT (پښتو)
+
+د [SUBJECT] مضمون، د [TOPIC] موضوع او د [LEVEL] کچې لپاره د کانکور د
+چمتووالي [NUMBER] اصلي څلور-اختیاره پوښتنې ولیکه.
+
+پوښتنه، څلور واړه ځوابونه او د سم ځواب تشریح په روانه او روښانه پښتو ولیکه.
+لیکنه له ښي څخه چپ لوري ته برابره کړه. هره پوښتنه باید کټ مټ څلور اختیارونه
+او یوازې یو سم ځواب ولري. د سم ځواب لپاره لنډه او ښوونیزه تشریح ولیکه.
+ناسم معلومات، تکراري اختیارونه او مبهمې پوښتنې مه کاروه. د «DATA FORMAT»
+ټول اصول مراعات کړه؛ د language ارزښت "ps" وټاکه او یوازې معتبر JSON
+بېرته ورکړه.
+
+
+DARI PROMPT (دری)
+
+برای مضمون [SUBJECT]، موضوع [TOPIC] و سطح [LEVEL]، تعداد [NUMBER] پرسش
+چهارگزینه‌ای اصیل و مناسب آمادگی کانکور بنویس.
+
+پرسش، هر چهار گزینه و تشریح پاسخ را به زبان دری روان، طبیعی و روشن بنویس.
+از نگارش راست‌به‌چپ استفاده کن. هر پرسش باید دقیقاً چهار گزینه و فقط یک
+پاسخ درست داشته باشد. برای پاسخ درست، تشریح کوتاه و آموزشی ارائه کن. از
+اطلاعات نادرست، گزینه‌های تکراری و پرسش‌های مبهم دوری کن. همهٔ قواعد بخش
+«DATA FORMAT» را رعایت کن؛ مقدار language را "prs" قرار بده و فقط JSON
+معتبر برگردان.
+
+
+OPTIONAL: GENERATE MATCHING VERSIONS IN ALL FOUR LANGUAGES
+
+Write [NUMBER] original questions for [SUBJECT], topic [TOPIC], level
+[LEVEL]. For each question, provide four equivalent language variants:
+English ("en"), Persian ("fa"), Pashto ("ps"), and Dari ("prs"). Return one
+JSON question record per language variant, using the required schema.
+
+Keep the answer options in the same order and preserve the same
+"correctIndex" across all four variants. Translate naturally for each
+language; do not change the question's meaning, facts, units, or difficulty.
+Include a concise explanation in the corresponding language for each variant.
+Return valid JSON only and follow every rule in "DATA FORMAT".
+
+
+KRYPTO KANKOR IMPORT FORMAT
+
+The Krypto Kankor app accepts UTF-8 plain-text records with exactly four
+options and one answer token, separated by `//`. Each record starts at the
+beginning of a line with `1/`, as shown:
+
+1/ Question text // Option A // Option B // Option C // Option D // Answer
+
+For Krypto Kankor, use this prompt:
+
+Write [NUMBER] original multiple-choice questions for [SUBJECT], topic
+[TOPIC], level [LEVEL], in [LANGUAGE]. Return plain text only, with one
+question per record and no headings, numbering other than the required `1/`,
+Markdown, or commentary. Format every record exactly like this:
+
+1/ [question] // [option A] // [option B] // [option C] // [option D] // [answer token]
+
+Use exactly four options and one correct answer. Write the answer token as A,
+B, C, or D (or 1, 2, 3, or 4). For Persian or Dari, you may use الف، ب، ج، د;
+for Pashto, you may use ا، ب، ج، د. The answer token must identify exactly one
+of the four options. Do not put an explanation, subject, topic, language
+heading, or extra `//` field in this format. Write a separate text file for
+each language so each file contains questions in only that language.
+
+Example:
+
+1/ حاصل 1/2 + 1/2 چیست؟ // صفر // یک // دو // سه // ب
+
+EDITOR CHECKLIST
+
+[ ] Is the question factually correct and appropriate for the subject/topic?
+[ ] Are the question, four options, and explanation all in the same language?
+[ ] Are there exactly four distinct options and exactly one correct answer?
+[ ] Does correctIndex point to the correct option, counting from zero?
+[ ] Does the explanation clearly support the correct answer?
+[ ] Is the output valid JSON with the required fields and language tag?
+[ ] For a translation, do all language variants test the same concept?

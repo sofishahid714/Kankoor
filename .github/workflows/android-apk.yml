@@ -1,0 +1,72 @@
+name: Android APK
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag, for example v1.0.0"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.0"
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --flavor free --release
+      - run: flutter build apk --flavor pro --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kankor-android-apks
+          path: |
+            build/app/outputs/flutter-apk/app-free-release.apk
+            build/app/outputs/flutter-apk/app-pro-release.apk
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kankor-android-apks
+          path: release-assets
+      - name: Validate release tag
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "release_tag must use the vMAJOR.MINOR.PATCH format (for example v1.0.0)." >&2
+            exit 1
+          fi
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            release-assets/app-free-release.apk \
+            release-assets/app-pro-release.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Kankor $RELEASE_TAG" \
+            --notes "Android release containing the Kankor Free and Kankor Pro APKs. Firebase is optional and is not preconfigured; follow the repository README to connect a Firebase project. These APKs are debug-signed for testing."
