@@ -1,0 +1,14 @@
+{
+  "name": "Kankor Flutter Android",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "postCreateCommand": "flutter pub get",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Dart-Code.flutter"
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    match /questions/{questionId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.subject is string
+        && request.resource.data.topic is string
+        && request.resource.data.prompt is string
+        && request.resource.data.answers is list
+        && request.resource.data.correctIndex is int
+        && request.resource.data.correctIndex >= 0
+        && request.resource.data.correctIndex < request.resource.data.answers.size()
+        && request.resource.data.explanation is string;
+      allow delete: if isAdmin();
+    }
+
+    match /profiles/{userId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+    match /scores/{scoreId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.correct is int
+        && request.resource.data.total is int
+        && request.resource.data.correct >= 0
+        && request.resource.data.correct <= request.resource.data.total
+        && request.resource.data.xp == request.resource.data.correct * 10;
+      allow update, delete: if false;
+    }
+  }
+}
